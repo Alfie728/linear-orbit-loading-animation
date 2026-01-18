@@ -12,7 +12,6 @@ const ORBIT_DURATION = 1.2;
 const RING_SPIN_DURATION = 1.5;
 const INNER_CIRCLE_TRANSITION_DURATION = 0.4;
 const ORBITING_CIRCLE_TRANSITION_DURATION = 1.5;
-const MIN_STOP_DURATION = 0.3;
 const EASE_OUT: [number, number, number, number] = [0.4, 0, 0.2, 1];
 
 // Scale constants for depth effect
@@ -33,7 +32,6 @@ const STROKE_DASH_STOPPED = "2 0";
 
 export default function OrbitLoader() {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasPlayed, setHasPlayed] = useState(false);
   const [scope, animate] = useAnimate();
   const angle = useMotionValue(RESTING_ANGLE);
   const orbitTransform = useTransform(angle, (a) => {
@@ -51,16 +49,13 @@ export default function OrbitLoader() {
       const current = ((angle.get() % FULL_ROTATION) + FULL_ROTATION) % FULL_ROTATION;
       angle.set(current);
 
-      const runOrbit = async () => {
-        while (true) {
-          const start = angle.get();
-          await animate(angle, start + FULL_ROTATION, {
-            duration: ORBIT_DURATION,
-            ease: "linear",
-          });
-        }
-      };
-      runOrbit();
+      const start = angle.get();
+      animate(angle, start + FULL_ROTATION, {
+        duration: ORBIT_DURATION,
+        ease: "linear",
+        repeat: Infinity
+      });
+
     } else {
       // Get actual current angle and normalize
       const current = ((angle.get() % FULL_ROTATION) + FULL_ROTATION) % FULL_ROTATION;
@@ -70,10 +65,6 @@ export default function OrbitLoader() {
       const target = current <= RESTING_ANGLE
         ? RESTING_ANGLE
         : RESTING_ANGLE + FULL_ROTATION;
-
-      // Calculate duration based on distance
-      const distance = target - current;
-      const duration = Math.max(MIN_STOP_DURATION, (distance / FULL_ROTATION) * ORBIT_DURATION);
 
       animate(angle, target, { duration: ORBITING_CIRCLE_TRANSITION_DURATION, ease: EASE_OUT });
     }
@@ -128,7 +119,7 @@ export default function OrbitLoader() {
             r={INNER_CIRCLE_RADIUS}
             fill="var(--orange)"
             animate={{
-              scale: hasPlayed && !isPlaying ? 1 : 0,
+              scale: !isPlaying ? 1 : 0,
             }}
             transition={{
               duration: ORBITING_CIRCLE_TRANSITION_DURATION,
@@ -152,7 +143,7 @@ export default function OrbitLoader() {
           <motion.div
             className={styles.mg}
             animate={{
-              backgroundColor: hasPlayed && !isPlaying ? "#6b9bd2" : "#f5a3b5",
+              backgroundColor: !isPlaying ? "#6b9bd2" : "#f5a3b5",
             }}
             transition={{
               duration: ORBITING_CIRCLE_TRANSITION_DURATION,
@@ -162,7 +153,7 @@ export default function OrbitLoader() {
           <motion.div
             className={styles.fg}
             animate={{
-              scale: hasPlayed && !isPlaying ? 0 : 1,
+              scale: !isPlaying ? 0 : 1,
             }}
             transition={{
               duration: ORBITING_CIRCLE_TRANSITION_DURATION,
@@ -176,7 +167,6 @@ export default function OrbitLoader() {
         className={styles.button}
         type="button"
         onClick={() => {
-          if (!isPlaying) setHasPlayed(true);
           setIsPlaying(!isPlaying);
         }}
       >
