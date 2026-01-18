@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useMotionValue, useTransform, animate } from "motion/react";
-import { useState, useEffect, useRef } from "react";
+import { motion, useMotionValue, useTransform, useAnimate } from "motion/react";
+import { useState, useEffect } from "react";
 import styles from "./OrbitLoader.module.css";
 
 // Animation constants
@@ -28,33 +28,31 @@ const STROKE_DASH_STOPPED = "2 0";
 
 export default function OrbitLoader() {
   const [isPlaying, setIsPlaying] = useState(false);
-  const animationRef = useRef<ReturnType<typeof animate> | null>(null);
-
-  // Motion value for the orbit angle
+  const [scope, animate] = useAnimate();
   const angle = useMotionValue(RESTING_ANGLE);
-
-  // Build the full transform string with counter-rotation
-  const orbitTransform = useTransform(angle, (a) => {
-    return `rotateY(${a}deg) translateZ(${ORBIT_RADIUS}px) rotateY(${-a}deg)`;
-  });
+  const orbitTransform = useTransform(
+    angle,
+    (a) => `rotateY(${a}deg) translateZ(${ORBIT_RADIUS}px) rotateY(${-a}deg)`
+  );
 
   useEffect(() => {
-    // Stop any existing animation
-    animationRef.current?.stop();
-
     if (isPlaying) {
-      // Normalize to 0-360
+      // Normalize current angle
       const current = ((angle.get() % FULL_ROTATION) + FULL_ROTATION) % FULL_ROTATION;
       angle.set(current);
 
-      animationRef.current = animate(angle, current + FULL_ROTATION, {
-        duration: ORBIT_DURATION,
-        ease: "linear",
-        repeat: Infinity,
-        repeatType: "loop",
-      });
+      const runOrbit = async () => {
+        while (true) {
+          const start = angle.get();
+          await animate(angle, start + FULL_ROTATION, {
+            duration: ORBIT_DURATION,
+            ease: "linear",
+          });
+        }
+      };
+      runOrbit();
     } else {
-      // Animate to resting position, always moving forward
+      // Get actual current angle and normalize
       const current = ((angle.get() % FULL_ROTATION) + FULL_ROTATION) % FULL_ROTATION;
       angle.set(current);
 
@@ -63,20 +61,13 @@ export default function OrbitLoader() {
         ? RESTING_ANGLE
         : RESTING_ANGLE + FULL_ROTATION;
 
-      // Calculate duration based on distance (maintain similar speed)
+      // Calculate duration based on distance
       const distance = target - current;
       const duration = Math.max(MIN_STOP_DURATION, (distance / FULL_ROTATION) * ORBIT_DURATION);
 
-      animationRef.current = animate(angle, target, {
-        duration,
-        ease: EASE_OUT,
-      });
+      animate(angle, target, { duration, ease: EASE_OUT });
     }
-
-    return () => {
-      animationRef.current?.stop();
-    };
-  }, [isPlaying, angle]);
+  }, [isPlaying, animate, angle]);
 
   return (
     <div className={styles.container}>
@@ -135,6 +126,7 @@ export default function OrbitLoader() {
 
         {/* Orbiting element */}
         <motion.div
+          ref={scope}
           className={styles.orbit}
           style={{ transform: orbitTransform }}
           data-loaded={isPlaying}
