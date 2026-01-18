@@ -9,7 +9,7 @@ const RESTING_ANGLE = 330;
 const FULL_ROTATION = 360;
 const ORBIT_RADIUS = 48;
 const ORBIT_DURATION = 1.2;
-const RING_SPIN_DURATION = 2;
+const RING_SPIN_DURATION = 1.5;
 const INNER_CIRCLE_TRANSITION_DURATION = 0.4;
 const ORBITING_CIRCLE_TRANSITION_DURATION = 1.5;
 const MIN_STOP_DURATION = 0.3;
@@ -28,7 +28,7 @@ const RING_STROKE_WIDTH = 6;
 const INNER_CIRCLE_RADIUS = 16;
 
 // Stroke dasharray values
-const STROKE_DASH_PLAYING = "2 4";
+const STROKE_DASH_PLAYING = "2 4.09";
 const STROKE_DASH_STOPPED = "2 0";
 
 export default function OrbitLoader() {
