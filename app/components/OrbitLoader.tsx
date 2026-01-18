@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import styles from "./OrbitLoader.module.css";
 
 // Animation constants
-const RESTING_ANGLE = 340;
+const RESTING_ANGLE = 330;
 const FULL_ROTATION = 360;
 const ORBIT_RADIUS = 48;
 const ORBIT_DURATION = 1.2;
@@ -13,6 +13,10 @@ const RING_SPIN_DURATION = 8;
 const TRANSITION_DURATION = 0.4;
 const MIN_STOP_DURATION = 0.3;
 const EASE_OUT: [number, number, number, number] = [0.4, 0, 0.2, 1];
+
+// Scale constants for depth effect
+const SCALE_MIN = 0.75;
+const SCALE_MAX = 1.15;
 
 // SVG constants
 const SVG_SIZE = 128;
@@ -28,12 +32,17 @@ const STROKE_DASH_STOPPED = "2 0";
 
 export default function OrbitLoader() {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [hasPlayed, setHasPlayed] = useState(false);
   const [scope, animate] = useAnimate();
   const angle = useMotionValue(RESTING_ANGLE);
-  const orbitTransform = useTransform(
-    angle,
-    (a) => `rotateY(${a}deg) translateZ(${ORBIT_RADIUS}px) rotateY(${-a}deg)`
-  );
+  const orbitTransform = useTransform(angle, (a) => {
+    // Calculate scale based on depth (cos of angle)
+    const radians = (a * Math.PI) / 180;
+    const cosValue = Math.cos(radians);
+    const scale = SCALE_MIN + ((cosValue + 1) / 2) * (SCALE_MAX - SCALE_MIN);
+
+    return `rotateY(${a}deg) translateZ(${ORBIT_RADIUS}px) rotateY(${-a}deg) scale(${scale})`;
+  });
 
   useEffect(() => {
     if (isPlaying) {
@@ -65,7 +74,7 @@ export default function OrbitLoader() {
       const distance = target - current;
       const duration = Math.max(MIN_STOP_DURATION, (distance / FULL_ROTATION) * ORBIT_DURATION);
 
-      animate(angle, target, { duration, ease: EASE_OUT });
+      animate(angle, target, { duration: 1.5, ease: EASE_OUT });
     }
   }, [isPlaying, animate, angle]);
 
@@ -117,6 +126,13 @@ export default function OrbitLoader() {
             cy={SVG_CENTER}
             r={INNER_CIRCLE_RADIUS}
             fill="var(--orange)"
+            animate={{
+              scale: hasPlayed && !isPlaying ? 1 : 0,
+            }}
+            transition={{
+              duration: TRANSITION_DURATION,
+              ease: EASE_OUT,
+            }}
             style={{
               transformOrigin: "50% 50%",
               transformBox: "fill-box",
@@ -140,7 +156,10 @@ export default function OrbitLoader() {
       <button
         className={styles.button}
         type="button"
-        onClick={() => setIsPlaying(!isPlaying)}
+        onClick={() => {
+          if (!isPlaying) setHasPlayed(true);
+          setIsPlaying(!isPlaying);
+        }}
       >
         {isPlaying ? "Pause" : "Play"}
       </button>
