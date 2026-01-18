@@ -9,7 +9,7 @@ const RESTING_ANGLE = 330;
 const FULL_ROTATION = 360;
 const ORBIT_RADIUS = 48;
 const ORBIT_DURATION = 1.2;
-const RING_SPIN_DURATION = 8;
+const RING_SPIN_DURATION = 2;
 const INNER_CIRCLE_TRANSITION_DURATION = 0.4;
 const ORBITING_CIRCLE_TRANSITION_DURATION = 1.5;
 const MIN_STOP_DURATION = 0.3;
@@ -159,7 +159,16 @@ export default function OrbitLoader() {
               ease: EASE_OUT,
             }}
           />
-          <div className={styles.fg} />
+          <motion.div
+            className={styles.fg}
+            animate={{
+              scale: hasPlayed && !isPlaying ? 0 : 1,
+            }}
+            transition={{
+              duration: ORBITING_CIRCLE_TRANSITION_DURATION,
+              ease: EASE_OUT,
+            }}
+          />
         </motion.div>
       </div>
 
