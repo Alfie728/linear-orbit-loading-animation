@@ -32,17 +32,18 @@ export default function OrbitLoader() {
         repeatType: "loop",
       });
     } else {
-      // Animate to resting position at 20 degrees
+      // Animate to resting position at 20 degrees, always moving forward
       const current = ((angle.get() % 360) + 360) % 360;
-      let target = 20;
 
-      // Find shortest path
-      if (current > 200) {
-        target = 380;
-      }
+      // Always go forward to the next 20 degree position
+      const target = current <= 20 ? 20 : 380;
+
+      // Calculate duration based on distance (maintain similar speed)
+      const distance = target - current;
+      const duration = Math.max(0.3, (distance / 360) * 1.2);
 
       animationRef.current = animate(angle, target, {
-        duration: 0.5,
+        duration,
         ease: [0.4, 0, 0.2, 1],
       });
     }
@@ -75,10 +76,18 @@ export default function OrbitLoader() {
             strokeWidth={6}
             animate={{
               strokeDasharray: isPlaying ? "2 4" : "2 0",
+              rotate: isPlaying ? 360 : 0,
             }}
             transition={{
-              duration: 0.4,
-              ease: [0.4, 0, 0.2, 1],
+              strokeDasharray: {
+                duration: 0.4,
+                ease: [0.4, 0, 0.2, 1],
+              },
+              rotate: {
+                duration: 8,
+                ease: "linear",
+                repeat: Infinity,
+              },
             }}
             style={{
               transformOrigin: "50% 50%",
