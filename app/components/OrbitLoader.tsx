@@ -131,7 +131,7 @@ export default function OrbitLoader() {
               scale: hasPlayed && !isPlaying ? 1 : 0,
             }}
             transition={{
-              duration: INNER_CIRCLE_TRANSITION_DURATION,
+              duration: ORBITING_CIRCLE_TRANSITION_DURATION,
               ease: EASE_OUT,
             }}
             style={{
