@@ -10,7 +10,8 @@ const FULL_ROTATION = 360;
 const ORBIT_RADIUS = 48;
 const ORBIT_DURATION = 1.2;
 const RING_SPIN_DURATION = 8;
-const TRANSITION_DURATION = 0.4;
+const INNER_CIRCLE_TRANSITION_DURATION = 0.4;
+const ORBITING_CIRCLE_TRANSITION_DURATION = 1.5;
 const MIN_STOP_DURATION = 0.3;
 const EASE_OUT: [number, number, number, number] = [0.4, 0, 0.2, 1];
 
@@ -74,7 +75,7 @@ export default function OrbitLoader() {
       const distance = target - current;
       const duration = Math.max(MIN_STOP_DURATION, (distance / FULL_ROTATION) * ORBIT_DURATION);
 
-      animate(angle, target, { duration: 1.5, ease: EASE_OUT });
+      animate(angle, target, { duration: ORBITING_CIRCLE_TRANSITION_DURATION, ease: EASE_OUT });
     }
   }, [isPlaying, animate, angle]);
 
@@ -105,7 +106,7 @@ export default function OrbitLoader() {
             }}
             transition={{
               strokeDasharray: {
-                duration: TRANSITION_DURATION,
+                duration: INNER_CIRCLE_TRANSITION_DURATION,
                 ease: EASE_OUT,
               },
               rotate: {
@@ -130,7 +131,7 @@ export default function OrbitLoader() {
               scale: hasPlayed && !isPlaying ? 1 : 0,
             }}
             transition={{
-              duration: TRANSITION_DURATION,
+              duration: INNER_CIRCLE_TRANSITION_DURATION,
               ease: EASE_OUT,
             }}
             style={{
@@ -148,7 +149,16 @@ export default function OrbitLoader() {
           data-loaded={isPlaying}
         >
           <div className={styles.bg} />
-          <div className={styles.mg} />
+          <motion.div
+            className={styles.mg}
+            animate={{
+              backgroundColor: hasPlayed && !isPlaying ? "#6b9bd2" : "#f5a3b5",
+            }}
+            transition={{
+              duration: ORBITING_CIRCLE_TRANSITION_DURATION,
+              ease: EASE_OUT,
+            }}
+          />
           <div className={styles.fg} />
         </motion.div>
       </div>
