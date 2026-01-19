@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValue, useTransform, useAnimate } from "motion/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useEffectEvent } from "react";
 import styles from "./OrbitLoader.module.css";
 
 // Animation constants
@@ -43,8 +43,8 @@ export default function OrbitLoader() {
     return `rotateY(${a}deg) translateZ(${ORBIT_RADIUS}px) rotateY(${-a}deg) scale(${scale})`;
   });
 
-  useEffect(() => {
-    if (isPlaying) {
+  const onPlayingChange = useEffectEvent((playing: boolean) => {
+    if (playing) {
       // Normalize current angle
       const current = ((angle.get() % FULL_ROTATION) + FULL_ROTATION) % FULL_ROTATION;
       angle.set(current);
@@ -68,7 +68,11 @@ export default function OrbitLoader() {
 
       animate(angle, target, { duration: ORBITING_CIRCLE_TRANSITION_DURATION, ease: EASE_OUT });
     }
-  }, [isPlaying, animate, angle]);
+  });
+
+  useEffect(() => {
+    onPlayingChange(isPlaying);
+  }, [isPlaying]);
 
   return (
     <div className={styles.container}>
